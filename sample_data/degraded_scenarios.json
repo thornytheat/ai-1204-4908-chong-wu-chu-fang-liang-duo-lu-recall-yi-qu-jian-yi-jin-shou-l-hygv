@@ -1,0 +1,54 @@
+{
+  "ood_exotic_query": {
+    "query_id": "Q-OOD-AXOLOTL-901",
+    "species": "axolotl",
+    "weight_kg": 0.15,
+    "weight_tier": "exotic",
+    "symptoms": ["gill_filament_necrosis", "buoyancy_inversion", "ammonia_burn"],
+    "target_nutrients": {
+      "low_phosphorus": 0.01,
+      "urinary_acidifier": 0.01
+    },
+    "destination_region": "CN-310000",
+    "requested_units": 2,
+    "eval_timestamp": "2026-12-04T08:00:00Z",
+    "ground_truth_skus": []
+  },
+  "empty_hit_query": {
+    "query_id": "Q-EMPTY-902",
+    "species": "canine",
+    "weight_kg": 18.0,
+    "weight_tier": "medium",
+    "symptoms": ["quantum_fur_static", "lunar_howl_syndrome"],
+    "target_nutrients": {},
+    "destination_region": "CN-310000",
+    "requested_units": 3,
+    "eval_timestamp": "2026-12-04T08:00:00Z",
+    "ground_truth_skus": []
+  },
+  "scale_distortion_factor": 500.0,
+  "extreme_logits_case": [
+    {"sku_id": "RX-CAN-RENAL-01", "logit": 350.0},
+    {"sku_id": "RX-CAN-RENAL-02", "logit": 348.5},
+    {"sku_id": "RX-CAN-HYPO-01", "logit": -350.0}
+  ],
+  "calibration_validation_pairs": [
+    {"logits": [4.8, 0.2, -1.5], "label_idx": 0},
+    {"logits": [4.2, 3.6, -0.5], "label_idx": 1},
+    {"logits": [3.9, 3.1, 0.1], "label_idx": 0},
+    {"logits": [5.1, 4.7, -2.0], "label_idx": 1},
+    {"logits": [4.5, 1.0, -1.2], "label_idx": 0},
+    {"logits": [3.7, 3.3, 0.4], "label_idx": 1},
+    {"logits": [4.9, 2.2, -0.9], "label_idx": 0},
+    {"logits": [4.0, 3.8, -0.3], "label_idx": 1}
+  ],
+  "fractional_quota_case": {
+    "sku_id": "RX-CAN-RENAL-01",
+    "requested_units": 10,
+    "depots": [
+      {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-Q1", "available_units": 9, "expiry_date": "2027-07-01", "priority_weight": 1.0},
+      {"depot_id": "WH-GZ-02", "region_code": "CN-440100", "lot_code": "LOT-Q2", "available_units": 9, "expiry_date": "2027-07-01", "priority_weight": 1.0},
+      {"depot_id": "WH-CD-03", "region_code": "CN-510100", "lot_code": "LOT-Q3", "available_units": 9, "expiry_date": "2027-07-01", "priority_weight": 1.0}
+    ]
+  }
+}

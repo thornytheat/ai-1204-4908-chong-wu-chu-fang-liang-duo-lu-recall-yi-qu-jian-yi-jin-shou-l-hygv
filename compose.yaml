@@ -1,0 +1,29 @@
+services:
+  pet-rx-recall:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pet-rx-recall-4908
+    ports:
+      - "${PET_RX_HOST_PORT:-18208}:8000"
+    environment:
+      PYTHONPATH: /app/src
+      PET_RX_HOST: 0.0.0.0
+      PET_RX_PORT: 8000
+      PET_RX_DB_PATH: /app/data/pet_rx_recall.sqlite3
+      PET_RX_POLICY_PATH: /app/configs/vet_recall_policy.json
+      PET_RX_DATA_DIR: /app/sample_data
+    volumes:
+      - pet_rx_data:/app/data
+      - pet_rx_exports:/app/exports
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  pet_rx_data:
+  pet_rx_exports:

@@ -1,0 +1,52 @@
+{
+  "queries": [
+    {
+      "query_id": "Q-CAN-RENAL-101",
+      "species": "canine",
+      "weight_kg": 14.5,
+      "weight_tier": "medium",
+      "symptoms": ["polydipsia", "polyuria", "elevated_creatinine", "renal", "low_phosphorus"],
+      "target_nutrients": {
+        "low_phosphorus": 0.95,
+        "restricted_protein": 0.85,
+        "omega3_epa_dha": 0.78
+      },
+      "destination_region": "CN-310000",
+      "requested_units": 12,
+      "eval_timestamp": "2026-12-04T08:00:00Z",
+      "ground_truth_skus": ["RX-CAN-RENAL-01", "RX-CAN-RENAL-02"]
+    },
+    {
+      "query_id": "Q-FEL-URINARY-102",
+      "species": "feline",
+      "weight_kg": 4.8,
+      "weight_tier": "small",
+      "symptoms": ["dysuria", "hematuria", "struvite", "urinary", "bladder"],
+      "target_nutrients": {
+        "urinary_acidifier": 0.95,
+        "omega3_epa_dha": 0.58,
+        "hydrolyzed_peptide": 0.30
+      },
+      "destination_region": "CN-440100",
+      "requested_units": 10,
+      "eval_timestamp": "2026-12-04T08:00:00Z",
+      "ground_truth_skus": ["RX-FEL-URINARY-01", "RX-FEL-URINARY-02"]
+    },
+    {
+      "query_id": "Q-CAN-DERM-103",
+      "species": "canine",
+      "weight_kg": 9.2,
+      "weight_tier": "small",
+      "symptoms": ["pruritus", "dermatitis", "diarrhea", "allergy", "hydrolyzed"],
+      "target_nutrients": {
+        "hydrolyzed_peptide": 0.96,
+        "omega3_epa_dha": 0.80,
+        "low_fat_digestible": 0.65
+      },
+      "destination_region": "CN-510100",
+      "requested_units": 8,
+      "eval_timestamp": "2026-12-04T08:00:00Z",
+      "ground_truth_skus": ["RX-CAN-HYPO-01", "RX-CAN-GASTRO-LF"]
+    }
+  ]
+}

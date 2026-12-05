@@ -1,0 +1,17 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pet-rx-recall"
+version = "0.1.0"
+description = "Veterinary prescription diet multi-channel recall and epidemic quarantine compliance engine"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+pet-rx-recall = "pet_rx_recall.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

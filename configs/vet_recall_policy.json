@@ -1,0 +1,42 @@
+{
+  "policy_version": "vet-policy-2026.12.r1",
+  "code_version": "0.1.0",
+  "recall": {
+    "top_k_per_channel": 8,
+    "bm25_k1": 1.35,
+    "bm25_b": 0.72,
+    "min_symptom_overlap": 1,
+    "weight_tier_bonus": 0.18
+  },
+  "calibration": {
+    "rrf_k": 45.0,
+    "channel_weights": {
+      "symptom_bm25": 0.44,
+      "nutrient_semantic": 0.34,
+      "clinic_repurchase": 0.22
+    },
+    "quantile_blend_alpha": 0.45,
+    "ips_position_gamma": 0.65,
+    "ips_min_propensity": 0.15,
+    "default_temperature": 1.45,
+    "ood_energy_threshold": -0.55,
+    "ood_min_coverage": 0.35,
+    "ece_bins": 5
+  },
+  "permit": {
+    "priority_table": {
+      "NATIONAL_REVOCATION": 100,
+      "EPIDEMIC_EMERGENCY_BAN": 90,
+      "PERMIT_EXPIRED": 80,
+      "WINDOW_OVERLAP_CONFLICT": 75,
+      "SPECIES_CONTRAINDICATION": 70,
+      "CONDITIONAL_VET_RX": 40,
+      "APPROVED_ACTIVE": 10
+    },
+    "block_on_overlap_conflict": true
+  },
+  "warehouse": {
+    "min_remaining_shelf_days": 45,
+    "max_depots_per_order": 4
+  }
+}

@@ -1,0 +1,2 @@
+# Python 3.11 standard library only — zero third-party packages required.
+# No pip or uv installation is needed to run or test pet_rx_recall.

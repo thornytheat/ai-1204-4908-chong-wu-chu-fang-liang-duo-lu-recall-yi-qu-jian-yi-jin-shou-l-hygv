@@ -1,0 +1,64 @@
+{
+  "initial_epoch": {
+    "epoch_id": "QRN-202612-V1",
+    "published_at": "2026-12-01T00:00:00Z",
+    "region_hierarchy": {
+      "CN-210100": "CN-210000",
+      "CN-310100": "CN-310000",
+      "CN-330100": "CN-330000",
+      "CN-440100": "CN-440000",
+      "CN-510100": "CN-510000"
+    },
+    "restrictions": [
+      {
+        "notice_id": "EPI-ASF-2026-01",
+        "disease_code": "ASF_ZONE_A",
+        "region_code": "CN-210000",
+        "scope": "ORIGIN_AND_TRANSIT",
+        "banned_protein_sources": ["pork_plasma", "pork_meal"],
+        "banned_species": [],
+        "severity": "HARD_BLOCK",
+        "effective_from": "2026-11-15T00:00:00Z",
+        "effective_until": "2027-02-15T00:00:00Z",
+        "reason": "东北疫区猪源性动物蛋白原料跨省限运禁售"
+      }
+    ]
+  },
+  "updated_epoch": {
+    "epoch_id": "QRN-202612-V2",
+    "published_at": "2026-12-04T06:00:00Z",
+    "region_hierarchy": {
+      "CN-210100": "CN-210000",
+      "CN-310100": "CN-310000",
+      "CN-330100": "CN-330000",
+      "CN-440100": "CN-440000",
+      "CN-510100": "CN-510000"
+    },
+    "restrictions": [
+      {
+        "notice_id": "EPI-ASF-2026-01",
+        "disease_code": "ASF_ZONE_A",
+        "region_code": "CN-210000",
+        "scope": "ORIGIN_AND_TRANSIT",
+        "banned_protein_sources": ["pork_plasma", "pork_meal"],
+        "banned_species": [],
+        "severity": "HARD_BLOCK",
+        "effective_from": "2026-11-15T00:00:00Z",
+        "effective_until": "2027-02-15T00:00:00Z",
+        "reason": "东北疫区猪源性动物蛋白原料跨省限运禁售"
+      },
+      {
+        "notice_id": "EPI-HPAI-2026-02",
+        "disease_code": "HPAI_H5N1_ZONE",
+        "region_code": "CN-440100",
+        "scope": "ORIGIN_ONLY",
+        "banned_protein_sources": ["poultry_hydrolysate", "poultry_meal", "poultry_liver"],
+        "banned_species": [],
+        "severity": "HARD_BLOCK",
+        "effective_from": "2026-12-04T00:00:00Z",
+        "effective_until": "2027-01-31T00:00:00Z",
+        "reason": "华南局部禽流感检疫区，禁止该区域仓储调出含禽源蛋白处方粮"
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "registry_version": "permit-reg-2026-12-v1",
+  "permits": [
+    {
+      "permit_id": "VET-2026-0001",
+      "sku_id": "RX-CAN-RENAL-01",
+      "approval_code": "兽药字202601001",
+      "allowed_species": ["canine"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-12-31T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "犬用慢性肾病处方粮正式批文"
+    },
+    {
+      "permit_id": "VET-2026-0002",
+      "sku_id": "RX-CAN-RENAL-02",
+      "approval_code": "兽药字202601002",
+      "allowed_species": ["canine"],
+      "rule_type": "CONDITIONAL_VET_RX",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-06-30T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "需凭执业兽医师电子处方放行"
+    },
+    {
+      "permit_id": "VET-2026-0003",
+      "sku_id": "RX-FEL-URINARY-01",
+      "approval_code": "兽药字202602003",
+      "allowed_species": ["feline"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2028-01-01T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "猫泌尿处方粮正式批文"
+    },
+    {
+      "permit_id": "VET-2026-0004",
+      "sku_id": "RX-FEL-URINARY-02",
+      "approval_code": "兽药字202602004",
+      "allowed_species": ["feline"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-02-01T00:00:00Z",
+      "valid_until": "2027-09-01T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "猫舒缓应激泌尿处方粮正式批文"
+    },
+    {
+      "permit_id": "VET-2026-0005",
+      "sku_id": "RX-CAN-HYPO-01",
+      "approval_code": "兽药字202603005",
+      "allowed_species": ["canine"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-12-31T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "犬低敏水解处方粮正式批文"
+    },
+    {
+      "permit_id": "VET-2026-0006",
+      "sku_id": "RX-CAN-GASTRO-LF",
+      "approval_code": "兽药字202604006",
+      "allowed_species": ["canine"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-12-31T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "犬低脂胰腺炎处方粮正式批文"
+    },
+    {
+      "permit_id": "VET-2026-0007",
+      "sku_id": "RX-FEL-DIABETIC-01",
+      "approval_code": "兽药字202605007",
+      "allowed_species": ["feline"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-10-01T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "猫糖尿病处方粮正式批文"
+    },
+    {
+      "permit_id": "VET-2026-0008-REVOKED",
+      "sku_id": "RX-CAN-HEPATIC-01",
+      "approval_code": "兽药字202506008",
+      "allowed_species": ["canine"],
+      "rule_type": "NATIONAL_REVOCATION",
+      "valid_from": "2026-06-01T00:00:00Z",
+      "valid_until": "2028-06-01T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "铜含量抽检复核未过，全国撤销批文"
+    },
+    {
+      "permit_id": "VET-2026-0008-ACTIVE",
+      "sku_id": "RX-CAN-HEPATIC-01",
+      "approval_code": "兽药字202506008-OLD",
+      "allowed_species": ["canine"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z",
+      "issuer": "PROVINCIAL_VET_OFFICE",
+      "note": "旧省厅批文尚未同步撤销（与全国撤销规则并存）"
+    },
+    {
+      "permit_id": "VET-2026-0009-V1",
+      "sku_id": "RX-CAN-RENAL-OLD",
+      "approval_code": "兽药字202509009-A",
+      "allowed_species": ["canine"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-03-01T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "旧版肾脏配方生效窗"
+    },
+    {
+      "permit_id": "VET-2026-0009-V2",
+      "sku_id": "RX-CAN-RENAL-OLD",
+      "approval_code": "兽药字202509009-B",
+      "allowed_species": ["canine"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_until": "2027-12-31T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "换证窗口与旧版重叠，触发重叠冲突拦截"
+    },
+    {
+      "permit_id": "VET-2026-0010",
+      "sku_id": "RX-FEL-RENAL-01",
+      "approval_code": "兽药字202607010",
+      "allowed_species": ["feline"],
+      "rule_type": "APPROVED_ACTIVE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-12-31T00:00:00Z",
+      "issuer": "MARA_VET_BUREAU",
+      "note": "猫慢性肾衰处方粮正式批文"
+    }
+  ]
+}

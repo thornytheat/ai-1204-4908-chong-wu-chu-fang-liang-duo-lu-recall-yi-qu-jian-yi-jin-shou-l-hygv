@@ -1,0 +1,265 @@
+{
+  "catalog_version": "rx-cat-2026-12",
+  "diets": [
+    {
+      "sku_id": "RX-CAN-RENAL-01",
+      "name": "犬肾脏处方粮低磷配方 2kg",
+      "species": ["canine"],
+      "weight_tiers": ["small", "medium", "large"],
+      "indications": ["chronic_kidney_disease", "azotemia", "proteinuria", "hyperphosphatemia", "renal_support"],
+      "symptom_tokens": ["polydipsia", "polyuria", "elevated_creatinine", "low_phosphorus", "renal", "kidney", "weight_loss"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.96,
+        "restricted_protein": 0.88,
+        "omega3_epa_dha": 0.82,
+        "hydrolyzed_peptide": 0.12,
+        "urinary_acidifier": 0.10,
+        "low_fat_digestible": 0.35,
+        "glycemic_control": 0.18,
+        "hepatic_copper_low": 0.25
+      },
+      "protein_sources": ["poultry_hydrolysate", "egg_powder"],
+      "clinic_repurchase_count": 482,
+      "historical_exposure_pos": 2,
+      "base_logit": 2.45,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2601A", "available_units": 38, "expiry_date": "2027-06-15", "priority_weight": 1.4},
+        {"depot_id": "WH-GZ-02", "region_code": "CN-440100", "lot_code": "LOT-2602B", "available_units": 26, "expiry_date": "2027-04-20", "priority_weight": 1.1},
+        {"depot_id": "WH-CD-03", "region_code": "CN-510100", "lot_code": "LOT-2603C", "available_units": 19, "expiry_date": "2027-05-10", "priority_weight": 0.9}
+      ]
+    },
+    {
+      "sku_id": "RX-CAN-RENAL-02",
+      "name": "犬早期肾病适口型处方湿粮罐组",
+      "species": ["canine"],
+      "weight_tiers": ["small", "medium"],
+      "indications": ["chronic_kidney_disease", "early_renal", "renal_support"],
+      "symptom_tokens": ["polydipsia", "elevated_creatinine", "poor_appetite", "renal", "kidney", "sdma_high"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.91,
+        "restricted_protein": 0.76,
+        "omega3_epa_dha": 0.79,
+        "hydrolyzed_peptide": 0.15,
+        "urinary_acidifier": 0.08,
+        "low_fat_digestible": 0.42,
+        "glycemic_control": 0.14,
+        "hepatic_copper_low": 0.20
+      },
+      "protein_sources": ["pork_plasma", "poultry_liver"],
+      "clinic_repurchase_count": 215,
+      "historical_exposure_pos": 7,
+      "base_logit": 1.92,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2604D", "available_units": 22, "expiry_date": "2027-03-30", "priority_weight": 1.2},
+        {"depot_id": "WH-SY-04", "region_code": "CN-210100", "lot_code": "LOT-2605E", "available_units": 30, "expiry_date": "2027-07-01", "priority_weight": 1.0}
+      ]
+    },
+    {
+      "sku_id": "RX-FEL-URINARY-01",
+      "name": "猫泌尿道溶解磷酸铵镁处方粮 1.5kg",
+      "species": ["feline"],
+      "weight_tiers": ["mini", "small", "medium"],
+      "indications": ["struvite_urolithiasis", "flutd", "idiopathic_cystitis", "urinary_tract"],
+      "symptom_tokens": ["dysuria", "hematuria", "pollakiuria", "struvite", "urinary", "bladder", "crystals"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.35,
+        "restricted_protein": 0.22,
+        "omega3_epa_dha": 0.55,
+        "hydrolyzed_peptide": 0.18,
+        "urinary_acidifier": 0.97,
+        "low_fat_digestible": 0.40,
+        "glycemic_control": 0.20,
+        "hepatic_copper_low": 0.12
+      },
+      "protein_sources": ["poultry_meal", "fish_oil"],
+      "clinic_repurchase_count": 640,
+      "historical_exposure_pos": 1,
+      "base_logit": 2.75,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2610F", "available_units": 45, "expiry_date": "2027-08-18", "priority_weight": 1.5},
+        {"depot_id": "WH-GZ-02", "region_code": "CN-440100", "lot_code": "LOT-2611G", "available_units": 31, "expiry_date": "2027-05-25", "priority_weight": 1.3},
+        {"depot_id": "WH-HZ-05", "region_code": "CN-330100", "lot_code": "LOT-2612H", "available_units": 24, "expiry_date": "2026-12-20", "priority_weight": 1.0}
+      ]
+    },
+    {
+      "sku_id": "RX-FEL-URINARY-02",
+      "name": "猫舒缓应激泌尿双效处方粮 1.5kg",
+      "species": ["feline"],
+      "weight_tiers": ["mini", "small", "medium"],
+      "indications": ["idiopathic_cystitis", "flutd", "stress_urinary"],
+      "symptom_tokens": ["dysuria", "hematuria", "stress", "urinary", "bladder", "litter_box_avoidance"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.30,
+        "restricted_protein": 0.25,
+        "omega3_epa_dha": 0.64,
+        "hydrolyzed_peptide": 0.45,
+        "urinary_acidifier": 0.92,
+        "low_fat_digestible": 0.38,
+        "glycemic_control": 0.22,
+        "hepatic_copper_low": 0.10
+      },
+      "protein_sources": ["casein_hydrolysate", "poultry_meal"],
+      "clinic_repurchase_count": 185,
+      "historical_exposure_pos": 9,
+      "base_logit": 2.15,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2615J", "available_units": 28, "expiry_date": "2027-09-10", "priority_weight": 1.3},
+        {"depot_id": "WH-CD-03", "region_code": "CN-510100", "lot_code": "LOT-2616K", "available_units": 20, "expiry_date": "2027-06-30", "priority_weight": 1.1}
+      ]
+    },
+    {
+      "sku_id": "RX-CAN-HYPO-01",
+      "name": "犬深度水解低敏皮肤胃肠处方粮 3kg",
+      "species": ["canine"],
+      "weight_tiers": ["small", "medium", "large"],
+      "indications": ["food_allergy", "atopic_dermatitis", "ibd", "chronic_enteropathy"],
+      "symptom_tokens": ["pruritus", "dermatitis", "diarrhea", "vomiting", "allergy", "hydrolyzed", "skin_rash"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.20,
+        "restricted_protein": 0.28,
+        "omega3_epa_dha": 0.85,
+        "hydrolyzed_peptide": 0.98,
+        "urinary_acidifier": 0.05,
+        "low_fat_digestible": 0.72,
+        "glycemic_control": 0.24,
+        "hepatic_copper_low": 0.18
+      },
+      "protein_sources": ["soy_hydrolysate", "feather_amino"],
+      "clinic_repurchase_count": 530,
+      "historical_exposure_pos": 2,
+      "base_logit": 2.60,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2620L", "available_units": 34, "expiry_date": "2027-07-12", "priority_weight": 1.6},
+        {"depot_id": "WH-GZ-02", "region_code": "CN-440100", "lot_code": "LOT-2621M", "available_units": 29, "expiry_date": "2027-06-05", "priority_weight": 1.2}
+      ]
+    },
+    {
+      "sku_id": "RX-CAN-GASTRO-LF",
+      "name": "犬低脂易消化胰腺炎处方粮 1.5kg",
+      "species": ["canine"],
+      "weight_tiers": ["small", "medium", "large"],
+      "indications": ["pancreatitis", "hyperlipidemia", "gastroenteritis", "exocrine_pancreatic"],
+      "symptom_tokens": ["vomiting", "diarrhea", "pancreatitis", "steatorrhea", "low_fat", "abdominal_pain"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.22,
+        "restricted_protein": 0.30,
+        "omega3_epa_dha": 0.62,
+        "hydrolyzed_peptide": 0.38,
+        "urinary_acidifier": 0.06,
+        "low_fat_digestible": 0.97,
+        "glycemic_control": 0.30,
+        "hepatic_copper_low": 0.20
+      },
+      "protein_sources": ["poultry_isolate", "rice_protein"],
+      "clinic_repurchase_count": 412,
+      "historical_exposure_pos": 3,
+      "base_logit": 2.38,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2630N", "available_units": 27, "expiry_date": "2027-05-01", "priority_weight": 1.3},
+        {"depot_id": "WH-CD-03", "region_code": "CN-510100", "lot_code": "LOT-2631P", "available_units": 21, "expiry_date": "2027-08-22", "priority_weight": 1.2}
+      ]
+    },
+    {
+      "sku_id": "RX-FEL-DIABETIC-01",
+      "name": "猫高蛋白低碳水血糖控制处方粮 1.5kg",
+      "species": ["feline"],
+      "weight_tiers": ["mini", "small", "medium"],
+      "indications": ["diabetes_mellitus", "hyperglycemia", "obesity_insulin_resistance"],
+      "symptom_tokens": ["hyperglycemia", "polydipsia", "polyuria", "glucosuria", "diabetes", "insulin"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.25,
+        "restricted_protein": 0.10,
+        "omega3_epa_dha": 0.48,
+        "hydrolyzed_peptide": 0.14,
+        "urinary_acidifier": 0.32,
+        "low_fat_digestible": 0.44,
+        "glycemic_control": 0.98,
+        "hepatic_copper_low": 0.15
+      },
+      "protein_sources": ["poultry_meal", "pork_meal"],
+      "clinic_repurchase_count": 298,
+      "historical_exposure_pos": 4,
+      "base_logit": 2.28,
+      "warehouse_lots": [
+        {"depot_id": "WH-GZ-02", "region_code": "CN-440100", "lot_code": "LOT-2640Q", "available_units": 33, "expiry_date": "2027-06-14", "priority_weight": 1.4},
+        {"depot_id": "WH-SY-04", "region_code": "CN-210100", "lot_code": "LOT-2641R", "available_units": 25, "expiry_date": "2027-04-12", "priority_weight": 1.1}
+      ]
+    },
+    {
+      "sku_id": "RX-CAN-HEPATIC-01",
+      "name": "犬低铜护肝处方粮 2kg",
+      "species": ["canine"],
+      "weight_tiers": ["small", "medium", "large"],
+      "indications": ["chronic_hepatitis", "copper_storage", "hepatic_encephalopathy"],
+      "symptom_tokens": ["jaundice", "elevated_alt", "liver", "hepatic", "copper", "ascites"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.42,
+        "restricted_protein": 0.72,
+        "omega3_epa_dha": 0.68,
+        "hydrolyzed_peptide": 0.25,
+        "urinary_acidifier": 0.05,
+        "low_fat_digestible": 0.55,
+        "glycemic_control": 0.22,
+        "hepatic_copper_low": 0.99
+      },
+      "protein_sources": ["soy_isolate", "dairy_protein"],
+      "clinic_repurchase_count": 176,
+      "historical_exposure_pos": 6,
+      "base_logit": 1.98,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2650S", "available_units": 16, "expiry_date": "2027-04-01", "priority_weight": 1.0}
+      ]
+    },
+    {
+      "sku_id": "RX-CAN-RENAL-OLD",
+      "name": "犬旧版高钾肾脏处方粮（批文重叠待核）",
+      "species": ["canine"],
+      "weight_tiers": ["medium", "large"],
+      "indications": ["chronic_kidney_disease", "renal_support"],
+      "symptom_tokens": ["polydipsia", "polyuria", "elevated_creatinine", "renal", "kidney"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.86,
+        "restricted_protein": 0.80,
+        "omega3_epa_dha": 0.60,
+        "hydrolyzed_peptide": 0.10,
+        "urinary_acidifier": 0.09,
+        "low_fat_digestible": 0.30,
+        "glycemic_control": 0.12,
+        "hepatic_copper_low": 0.18
+      },
+      "protein_sources": ["beef_meal", "poultry_meal"],
+      "clinic_repurchase_count": 134,
+      "historical_exposure_pos": 5,
+      "base_logit": 1.80,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2660T", "available_units": 20, "expiry_date": "2027-07-15", "priority_weight": 1.0}
+      ]
+    },
+    {
+      "sku_id": "RX-FEL-RENAL-01",
+      "name": "猫慢性肾衰低磷处方粮 2kg",
+      "species": ["feline"],
+      "weight_tiers": ["mini", "small", "medium"],
+      "indications": ["chronic_kidney_disease", "azotemia", "renal_support"],
+      "symptom_tokens": ["polydipsia", "polyuria", "elevated_creatinine", "renal", "kidney", "vomiting"],
+      "nutrient_vector": {
+        "low_phosphorus": 0.95,
+        "restricted_protein": 0.85,
+        "omega3_epa_dha": 0.80,
+        "hydrolyzed_peptide": 0.14,
+        "urinary_acidifier": 0.12,
+        "low_fat_digestible": 0.36,
+        "glycemic_control": 0.16,
+        "hepatic_copper_low": 0.22
+      },
+      "protein_sources": ["poultry_hydrolysate", "fish_oil"],
+      "clinic_repurchase_count": 390,
+      "historical_exposure_pos": 3,
+      "base_logit": 2.50,
+      "warehouse_lots": [
+        {"depot_id": "WH-SH-01", "region_code": "CN-310000", "lot_code": "LOT-2670U", "available_units": 30, "expiry_date": "2027-09-01", "priority_weight": 1.3},
+        {"depot_id": "WH-GZ-02", "region_code": "CN-440100", "lot_code": "LOT-2671V", "available_units": 24, "expiry_date": "2027-06-18", "priority_weight": 1.1}
+      ]
+    }
+  ]
+}
