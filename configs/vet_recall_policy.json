@@ -37,6 +37,9 @@
   },
   "warehouse": {
     "min_remaining_shelf_days": 45,
-    "max_depots_per_order": 4
+    "max_depots_per_order": 4,
+    "hold_ttl_seconds": 1800,
+    "idempotency_required_for_hold": true,
+    "quarantine_release_on_publish": true
   }
 }

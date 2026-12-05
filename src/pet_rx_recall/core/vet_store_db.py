@@ -9,6 +9,7 @@ import json
 import os
 import sqlite3
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -128,11 +129,84 @@ class VetStoreDB:
         summary_json TEXT NOT NULL,
         created_at TEXT NOT NULL
     );
+
+    -- M5 并发占批台账：仓批实际可用件数的权威账本（total 为入库总量，reserved 为活跃占批/确认量）
+    CREATE TABLE IF NOT EXISTS warehouse_lot_inventory (
+        lot_key TEXT PRIMARY KEY,
+        sku_id TEXT NOT NULL,
+        depot_id TEXT NOT NULL,
+        lot_code TEXT NOT NULL,
+        region_code TEXT NOT NULL,
+        total_units INTEGER NOT NULL CHECK (total_units >= 0),
+        reserved_units INTEGER NOT NULL DEFAULT 0 CHECK (reserved_units >= 0),
+        updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_warehouse_lot_inventory_sku
+        ON warehouse_lot_inventory(sku_id);
+
+    -- M5 处方单级配货订单：idempotency_key 为处方单幂等键，重试同处方单命中同一行，不重复扣减
+    CREATE TABLE IF NOT EXISTS warehouse_order_allocations (
+        idempotency_key TEXT PRIMARY KEY,
+        order_id TEXT,
+        prescription_id TEXT,
+        clinic_id TEXT,
+        sku_id TEXT NOT NULL,
+        status TEXT NOT NULL,
+        requested_units INTEGER NOT NULL,
+        allocated_total INTEGER NOT NULL,
+        shortfall_units INTEGER NOT NULL DEFAULT 0,
+        request_fingerprint TEXT NOT NULL,
+        plan_json TEXT NOT NULL,
+        route_json TEXT NOT NULL,
+        quarantine_epoch_id TEXT NOT NULL,
+        quarantine_epoch_hash TEXT NOT NULL,
+        eval_timestamp TEXT NOT NULL,
+        hold_expires_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_warehouse_order_rx
+        ON warehouse_order_allocations(prescription_id);
+    CREATE INDEX IF NOT EXISTS idx_warehouse_order_order
+        ON warehouse_order_allocations(order_id);
+    CREATE INDEX IF NOT EXISTS idx_warehouse_order_status
+        ON warehouse_order_allocations(status);
+
+    -- M5 仓批占批明细：一行对应一张处方单在一个仓批上的锁定件数
+    CREATE TABLE IF NOT EXISTS warehouse_lot_reservations (
+        reservation_id TEXT PRIMARY KEY,
+        idempotency_key TEXT NOT NULL,
+        order_id TEXT,
+        prescription_id TEXT,
+        clinic_id TEXT,
+        lot_key TEXT NOT NULL,
+        sku_id TEXT NOT NULL,
+        depot_id TEXT NOT NULL,
+        lot_code TEXT NOT NULL,
+        region_code TEXT NOT NULL,
+        units INTEGER NOT NULL CHECK (units > 0),
+        status TEXT NOT NULL,
+        quarantine_epoch_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        expires_at TEXT,
+        released_at TEXT,
+        release_reason TEXT,
+        FOREIGN KEY (idempotency_key) REFERENCES warehouse_order_allocations(idempotency_key)
+    );
+    CREATE INDEX IF NOT EXISTS idx_warehouse_reservation_lot_status
+        ON warehouse_lot_reservations(lot_key, status);
+    CREATE INDEX IF NOT EXISTS idx_warehouse_reservation_idem
+        ON warehouse_lot_reservations(idempotency_key);
+    CREATE INDEX IF NOT EXISTS idx_warehouse_reservation_ttl
+        ON warehouse_lot_reservations(status, expires_at);
     """
 
     def __init__(self, db_path: str | Path = ":memory:") -> None:
         self.db_path = str(db_path)
         self._memory_conn: sqlite3.Connection | None = None
+        # 共享内存连接会被 ThreadingHTTPServer 的工作线程与并发测试线程复用；
+        # 用可重入锁把同一连接上的事务串行化，文件库则靠 SQLite WAL + busy_timeout 串行写。
+        self._tx_lock = threading.RLock()
         if self.db_path != ":memory:":
             Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         else:
@@ -140,9 +214,10 @@ class VetStoreDB:
         self.initialize_schema()
 
     def _open_connection(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path, timeout=15.0)
+        conn = sqlite3.connect(self.db_path, timeout=15.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA busy_timeout = 15000")
         if self.db_path != ":memory:":
             conn.execute("PRAGMA journal_mode = WAL")
             conn.execute("PRAGMA synchronous = NORMAL")
@@ -152,12 +227,13 @@ class VetStoreDB:
     def transaction(self) -> Iterator[sqlite3.Connection]:
         if self._memory_conn is not None:
             conn = self._memory_conn
-            try:
-                yield conn
-                conn.commit()
-            except Exception:
-                conn.rollback()
-                raise
+            with self._tx_lock:
+                try:
+                    yield conn
+                    conn.commit()
+                except Exception:
+                    conn.rollback()
+                    raise
             return
 
         conn = self._open_connection()

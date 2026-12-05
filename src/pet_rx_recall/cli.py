@@ -179,6 +179,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_aud.add_argument("--query-id", default="Q-CAN-RENAL-101")
     p_aud.add_argument("--export-path", default=None)
     p_aud.add_argument("--db", default=":memory:")
+
+    p_ord = sub.add_parser(
+        "alloc-order",
+        help="Submit a real prescription order: atomically lock warehouse lots and emit the compliant manifest",
+    )
+    p_ord.add_argument("--sku", required=True)
+    p_ord.add_argument("--prescription-id", required=True, help="Prescription order idempotency key; retries replay the same allocation")
+    p_ord.add_argument("--order-id", default=None)
+    p_ord.add_argument("--clinic-id", default=None)
+    p_ord.add_argument("--region", default="CN-310000")
+    p_ord.add_argument("--species", default="canine")
+    p_ord.add_argument("--quantity", type=int, default=5)
+    p_ord.add_argument("--at", default="2026-12-04T08:00:00Z")
+    p_ord.add_argument("--ttl-seconds", type=int, default=None)
+    p_ord.add_argument("--confirm", action="store_true", help="Mark held lots as confirmed outbound")
+    p_ord.add_argument("--lots-file", default=None, help="Optional JSON file containing a lots list (or {'lots': [...]})")
+    p_ord.add_argument("--db", default=":memory:")
     return parser
 
 
@@ -234,6 +251,42 @@ def main(argv: Sequence[str] | None = None) -> int:
                     report=report, export_path=args.export_path, assembled=assembled
                 )
                 output["export_manifest"] = manifest.to_dict()
+        finally:
+            rt.close()
+    elif args.command == "alloc-order":
+        rt = PetRxRuntime.bootstrap(db_path=args.db)
+        try:
+            diet = rt.recall_svc.get_diet(args.sku)
+            if args.lots_file:
+                with Path(args.lots_file).open("r", encoding="utf-8") as handle:
+                    raw_lots_doc = json.load(handle)
+                if isinstance(raw_lots_doc, dict):
+                    raw_list = raw_lots_doc.get("lots", [])
+                    proteins = list(raw_lots_doc.get("protein_sources", []))
+                else:
+                    raw_list = raw_lots_doc
+                    proteins = []
+                lots = [WarehouseLotSpec.from_dict(item) for item in raw_list]
+            elif diet is not None:
+                lots = [WarehouseLotSpec.from_dict(item) for item in diet.warehouse_lots]
+                proteins = list(diet.protein_sources)
+            else:
+                lots, proteins = [], []
+            result = rt.warehouse_svc.allocate_order(
+                sku_id=args.sku,
+                lots=lots,
+                requested_units=args.quantity,
+                destination_region=args.region,
+                species=args.species,
+                protein_sources=proteins,
+                eval_timestamp=args.at,
+                prescription_id=args.prescription_id,
+                order_id=args.order_id,
+                clinic_id=args.clinic_id,
+                hold_ttl_seconds=args.ttl_seconds,
+                confirm=args.confirm,
+            )
+            output = result.to_dict()
         finally:
             rt.close()
     else:

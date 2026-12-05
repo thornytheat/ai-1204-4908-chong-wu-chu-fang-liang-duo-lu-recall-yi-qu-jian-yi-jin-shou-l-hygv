@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,7 +26,15 @@ from pet_rx_recall.symptom_channel_recall.contracts import PetSymptomQuery
 from pet_rx_recall.symptom_channel_recall.service import SymptomChannelRecallService
 from pet_rx_recall.vet_permit_checker.service import VetPermitCheckerService
 from pet_rx_recall.vet_recall_audit.service import VetRecallAuditService
-from pet_rx_recall.warehouse_lot_guard.contracts import WarehouseLotSpec
+from pet_rx_recall.warehouse_lot_guard.contracts import (
+    IdempotencyConflictError,
+    LotCapacityExceededError,
+    OrderAllocationRequest,
+    OrderIdentityRequiredError,
+    OrderNotFoundError,
+    OrderStateConflictError,
+    WarehouseLotSpec,
+)
 from pet_rx_recall.warehouse_lot_guard.service import WarehouseLotGuardService
 
 
@@ -36,12 +45,24 @@ ROUTE_CATALOG: tuple[dict[str, str], ...] = (
     {"method": "POST", "path": "/api/calibrator/fuse", "summary": "M2 RRF/quantile fusion, temperature calibration, and OOD gate"},
     {"method": "POST", "path": "/api/permits/adjudicate", "summary": "M3 veterinary permit rule priority & window overlap check"},
     {"method": "GET", "path": "/api/quarantine/active", "summary": "M4 active epidemic quarantine restriction epoch"},
-    {"method": "POST", "path": "/api/quarantine/publish", "summary": "M4 publish new epidemic quarantine epoch to SQLite WAL"},
-    {"method": "POST", "path": "/api/warehouse/allocate", "summary": "M5 near-expiry filter & Largest Remainder quota allocation"},
+    {"method": "POST", "path": "/api/quarantine/publish", "summary": "M4 publish new epidemic quarantine epoch and synchronously release held lots"},
+    {"method": "POST", "path": "/api/warehouse/allocate", "summary": "M5 preview quota plan (no hold) or atomic order reservation when prescription identity provided"},
+    {"method": "POST", "path": "/api/warehouse/orders", "summary": "M5 submit a multi-clinic prescription order and atomically lock lot quantities"},
+    {"method": "POST", "path": "/api/warehouse/reserve", "summary": "M5 alias for POST /api/warehouse/orders"},
+    {"method": "GET", "path": "/api/warehouse/orders", "summary": "M5 list persisted prescription order allocations"},
+    {"method": "GET", "path": "/api/warehouse/orders/{key}", "summary": "M5 fetch one order allocation manifest by idempotency/order/prescription key"},
+    {"method": "POST", "path": "/api/warehouse/orders/{key}/confirm", "summary": "M5 confirm held lots as outbound deduction"},
+    {"method": "POST", "path": "/api/warehouse/orders/{key}/cancel", "summary": "M5 cancel an order and release held lots back to inventory"},
+    {"method": "GET", "path": "/api/warehouse/reservations", "summary": "M5 list lot reservation ledger rows"},
+    {"method": "GET", "path": "/api/warehouse/inventory", "summary": "M5 lot inventory totals / reserved / available"},
+    {"method": "POST", "path": "/api/warehouse/release-quarantine", "summary": "M5 re-run epidemic lockdown hold release against active epoch"},
+    {"method": "POST", "path": "/api/warehouse/reap-expired", "summary": "M5 release TTL-expired holds"},
     {"method": "POST", "path": "/api/offers/assemble", "summary": "M6 full compliance offer assembly with cache invalidation"},
     {"method": "POST", "path": "/api/audit/reconcile", "summary": "M7 reconcile candidate conservation and optionally export JSON"},
     {"method": "GET", "path": "/api/audit/ledger", "summary": "M7 query persisted SQLite WAL audit reconciliation ledger"},
 )
+
+_ORDER_KEY_ROUTE = re.compile(r"^/api/warehouse/orders/([^/]+)(?:/(confirm|cancel))?$")
 
 
 @dataclass
@@ -114,6 +135,94 @@ class PetRxRuntime:
         self.store.close()
 
 
+_IDENTITY_FIELDS = (
+    "idempotency_key",
+    "prescription_id",
+    "order_id",
+    "prescription_no",
+    "rx_id",
+    "order_no",
+    "clinic_order_id",
+)
+_RESERVING_INTENTS = {"order", "commit", "reserve", "hold", "allocate_order"}
+_RESERVE_FLAGS = ("reserve", "lock", "commit", "hold")
+
+
+def _resolve_warehouse_inputs(
+    body: dict[str, Any], rt: PetRxRuntime
+) -> tuple[str, Any, list[WarehouseLotSpec], list[str]]:
+    sku_id = str(body["sku_id"])
+    diet = rt.recall_svc.get_diet(sku_id)
+    raw_lots = body.get("lots")
+    if raw_lots is not None:
+        lots = [WarehouseLotSpec.from_dict(item) for item in raw_lots]
+    elif diet is not None:
+        lots = [WarehouseLotSpec.from_dict(item) for item in diet.warehouse_lots]
+    else:
+        lots = []
+    proteins = body.get("protein_sources")
+    if proteins is None:
+        proteins = list(diet.protein_sources) if diet is not None else []
+    return sku_id, diet, lots, [str(p) for p in proteins]
+
+
+def _request_is_reserving(body: dict[str, Any], force_order: bool = False) -> bool:
+    """Adjudicate whether a warehouse call is a real order (hold) vs an empty preview query."""
+    if force_order:
+        return True
+    if str(body.get("intent", "")).strip().lower() in _RESERVING_INTENTS:
+        return True
+    if any(bool(body.get(flag)) for flag in _RESERVE_FLAGS):
+        return True
+    return any(str(body.get(field) or "").strip() for field in _IDENTITY_FIELDS)
+
+
+def _handle_warehouse_allocate(
+    body: dict[str, Any], rt: PetRxRuntime, *, force_order: bool = False
+) -> tuple[int, dict[str, Any]]:
+    sku_id, _diet, lots, proteins = _resolve_warehouse_inputs(body, rt)
+    common: dict[str, Any] = {
+        "sku_id": sku_id,
+        "lots": lots,
+        "destination_region": str(body.get("destination_region", "CN-310000")),
+        "species": str(body.get("species", "canine")),
+        "protein_sources": proteins,
+        "requested_units": int(body.get("requested_units", 5)),
+        "eval_timestamp": str(body.get("eval_timestamp", "2026-12-04T08:00:00Z")),
+    }
+
+    if _request_is_reserving(body, force_order=force_order):
+        ttl_raw = body.get("hold_ttl_seconds")
+        request = OrderAllocationRequest(
+            sku_id=sku_id,
+            lots=tuple(lots),
+            requested_units=common["requested_units"],
+            destination_region=common["destination_region"],
+            species=common["species"],
+            protein_sources=tuple(proteins),
+            eval_timestamp=common["eval_timestamp"],
+            prescription_id=(
+                body.get("prescription_id") or body.get("prescription_no") or body.get("rx_id")
+            ),
+            order_id=(
+                body.get("order_id") or body.get("order_no") or body.get("clinic_order_id")
+            ),
+            clinic_id=body.get("clinic_id") or body.get("clinic"),
+            idempotency_key=body.get("idempotency_key") or body.get("idem_key"),
+            run_id=body.get("run_id"),
+            hold_ttl_seconds=None if ttl_raw is None else max(0, int(ttl_raw)),
+            confirm=bool(body.get("confirm", False)),
+        )
+        result = rt.warehouse_svc.submit_order(request)
+        return 200, result.to_dict()
+
+    # 寻源/空查预览：只产出合规配货推演清单，不锁定任何仓批件数。
+    plan = rt.warehouse_svc.evaluate_and_allocate(
+        run_id=str(body.get("run_id", "api-alloc")), **common
+    )
+    return 200, plan.to_dict()
+
+
 def dispatch(
     method: str,
     path: str,
@@ -182,32 +291,78 @@ def dispatch(
                 restrictions=restrictions,
                 published_at=body.get("published_at"),
             )
-            return 200, published.to_dict()
+            response = published.to_dict()
+            # M5 监听器已在 publish_epoch 内同步执行疫区撤单与库存释放。
+            release_report = rt.warehouse_svc.last_quarantine_release_report
+            if release_report is not None and release_report.epoch_id == published.epoch_id:
+                response["quarantine_hold_release"] = release_report.to_dict()
+            return 200, response
 
-        if verb == "POST" and route == "/api/warehouse/allocate":
-            sku_id = str(body["sku_id"])
-            diet = rt.recall_svc.get_diet(sku_id)
-            raw_lots = body.get("lots")
-            if raw_lots is not None:
-                lots = [WarehouseLotSpec.from_dict(item) for item in raw_lots]
-            elif diet is not None:
-                lots = [WarehouseLotSpec.from_dict(item) for item in diet.warehouse_lots]
-            else:
-                lots = []
-            proteins = body.get("protein_sources")
-            if proteins is None:
-                proteins = list(diet.protein_sources) if diet is not None else []
-            plan = rt.warehouse_svc.evaluate_and_allocate(
-                sku_id=sku_id,
-                lots=lots,
-                destination_region=str(body.get("destination_region", "CN-310000")),
-                species=str(body.get("species", "canine")),
-                protein_sources=proteins,
-                requested_units=int(body.get("requested_units", 5)),
-                eval_timestamp=str(body.get("eval_timestamp", "2026-12-04T08:00:00Z")),
-                run_id=str(body.get("run_id", "api-alloc")),
+        if verb == "POST" and route in ("/api/warehouse/allocate", "/api/warehouse/orders", "/api/warehouse/reserve"):
+            return _handle_warehouse_allocate(
+                body, rt, force_order=route != "/api/warehouse/allocate"
             )
-            return 200, plan.to_dict()
+
+        order_route_match = _ORDER_KEY_ROUTE.match(route)
+        if order_route_match is not None:
+            order_key = order_route_match.group(1)
+            action = order_route_match.group(2)
+            if verb == "GET" and action is None:
+                order_result = rt.warehouse_svc.get_order_allocation(order_key)
+                if order_result is None:
+                    return 404, {"error": "ORDER_NOT_FOUND", "order_key": order_key}
+                return 200, order_result.to_dict()
+            if verb == "POST" and action == "confirm":
+                return 200, rt.warehouse_svc.confirm_order(order_key).to_dict()
+            if verb == "POST" and action == "cancel":
+                reason = str(body.get("reason", "CLINIC_CANCELLED")) if body else "CLINIC_CANCELLED"
+                return 200, rt.warehouse_svc.cancel_order(order_key, reason=reason).to_dict()
+
+        if verb == "GET" and route == "/api/warehouse/orders":
+            status = query_params.get("status", [None])[0]
+            limit = int(query_params.get("limit", ["50"])[0])
+            return 200, {"orders": rt.warehouse_svc.list_orders(status=status, limit=limit)}
+
+        if verb == "GET" and route == "/api/warehouse/reservations":
+            status = query_params.get("status", [None])[0]
+            order_key = query_params.get("order_id", query_params.get("order_key", [None]))[0]
+            lot_key = query_params.get("lot_key", [None])[0]
+            return 200, {
+                "reservations": rt.warehouse_svc.list_reservations(
+                    status=status, order_key=order_key, lot_key=lot_key
+                )
+            }
+
+        if verb == "GET" and route == "/api/warehouse/inventory":
+            sku_id = query_params.get("sku_id", [None])[0]
+            return 200, {"inventory": rt.warehouse_svc.inventory_snapshot(sku_id=sku_id)}
+
+        if verb == "POST" and route == "/api/warehouse/release-quarantine":
+            epoch_override = None
+            if body.get("epoch"):
+                from pet_rx_recall.quarantine_region_gate.contracts import QuarantineEpoch
+
+                epoch_override = QuarantineEpoch(
+                    epoch_id=str(body["epoch"].get("epoch_id", "MANUAL")),
+                    published_at=str(body["epoch"].get("published_at", "")),
+                    content_hash=str(body["epoch"].get("content_hash", "")),
+                    region_hierarchy=dict(body["epoch"].get("region_hierarchy", {})),
+                    restrictions=tuple(
+                        QuarantineRestriction.from_dict(item)
+                        for item in body["epoch"].get("restrictions", [])
+                    ),
+                )
+            report = rt.warehouse_svc.release_quarantine_holds(
+                epoch=epoch_override,
+                eval_timestamp=body.get("eval_timestamp"),
+            )
+            return 200, report.to_dict()
+
+        if verb == "POST" and route == "/api/warehouse/reap-expired":
+            reaped = rt.warehouse_svc.reap_expired_holds(
+                now_timestamp=body.get("now_timestamp")
+            )
+            return 200, {"reap_report": reaped}
 
         if verb == "POST" and route == "/api/offers/assemble":
             query = PetSymptomQuery.from_dict(body)
@@ -249,6 +404,16 @@ def dispatch(
             return 200, {"entries": rt.audit_svc.list_ledger_entries(limit=limit)}
 
         return 404, {"error": "ROUTE_NOT_FOUND", "method": verb, "path": route}
+    except OrderNotFoundError as exc:
+        return 404, {"error": "ORDER_NOT_FOUND", "detail": str(exc)}
+    except OrderStateConflictError as exc:
+        return 409, {"error": "ORDER_STATE_CONFLICT", "detail": str(exc)}
+    except IdempotencyConflictError as exc:
+        return 409, {"error": "IDEMPOTENCY_CONFLICT", "detail": str(exc)}
+    except LotCapacityExceededError as exc:
+        return 409, {"error": "LOT_CAPACITY_EXCEEDED", "detail": str(exc)}
+    except OrderIdentityRequiredError as exc:
+        return 400, {"error": "ORDER_IDENTITY_REQUIRED", "detail": str(exc)}
     except (KeyError, ValueError, TypeError) as exc:
         return 400, {"error": "INVALID_REQUEST", "detail": str(exc)}
     finally:
@@ -265,6 +430,13 @@ def create_http_server(
     shared_rt = runtime or PetRxRuntime.bootstrap(
         db_path=os.environ.get("PET_RX_DB_PATH", ":memory:")
     )
+
+    class PetRxHTTPServer(ThreadingHTTPServer):
+        # 多诊所并发下单时 15+ 连接在屏障后同时到达；默认 backlog=5 在 GIL 争用下
+        # 可能让突发连接在接受队列溢出时被对端复位，这里放大接受队列并确保工作线程为守护线程。
+        request_queue_size = 128
+        daemon_threads = True
+        allow_reuse_address = True
 
     class PetRxRequestHandler(BaseHTTPRequestHandler):
         def _send_json(self, status_code: int, body: dict[str, Any]) -> None:
@@ -293,7 +465,7 @@ def create_http_server(
         def log_message(self, format: str, *args: Any) -> None:
             return
 
-    server = ThreadingHTTPServer((host, port), PetRxRequestHandler)
+    server = PetRxHTTPServer((host, port), PetRxRequestHandler)
     return server
 
 

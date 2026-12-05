@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 from pet_rx_recall.core.vet_store_db import VetStoreDB
 from pet_rx_recall.quarantine_region_gate.contracts import (
@@ -20,12 +20,29 @@ from pet_rx_recall.quarantine_region_gate.quarantine_registry import (
     validate_region_hierarchy_dag,
 )
 
+EpochPublishedListener = Callable[[QuarantineEpoch], None]
+
 
 class QuarantineRegionGateService:
     """Manages versioned epidemic quarantine lists in SQLite WAL and checks route compliance."""
 
     def __init__(self, store: VetStoreDB) -> None:
         self._store = store
+        self._publish_listeners: list[EpochPublishedListener] = []
+
+    def add_publish_listener(self, listener: EpochPublishedListener) -> None:
+        """Register a synchronous callback invoked after a new epoch is committed.
+
+        M5 warehouse lot guard uses this hook so that a lockdown publication
+        immediately invalidates and releases every held quota bound to blocked routes.
+        Listeners run in publication order inside the caller's thread; a failure
+        propagates so the lockdown reconciliation cannot be silently skipped.
+        """
+        self._publish_listeners.append(listener)
+
+    def _notify_epoch_published(self, epoch: QuarantineEpoch) -> None:
+        for listener in list(self._publish_listeners):
+            listener(epoch)
 
     def publish_epoch(
         self,
@@ -57,13 +74,17 @@ class QuarantineRegionGateService:
                 ),
             )
 
-        return QuarantineEpoch(
+        epoch = QuarantineEpoch(
             epoch_id=epoch_id,
             published_at=ts,
             content_hash=content_hash,
             region_hierarchy=dict(region_hierarchy),
             restrictions=tuple(restrictions),
         )
+        # 同步通知下游（M5 占批台账）执行疫区撤单与库存释放；
+        # 此时新版本已提交，监听器在独立事务中完成占批失效。
+        self._notify_epoch_published(epoch)
+        return epoch
 
     def load_epoch_from_file(
         self,
